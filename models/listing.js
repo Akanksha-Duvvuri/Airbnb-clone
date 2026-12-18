@@ -11,9 +11,14 @@ const listingSchema = new Schema({
     image: {
         filename: {
             type: String,
-            default: "https://unsplash.com/photos/marina-bay-sands-singapore-__cBlRzLSTg",
-            set: (v) => v === "" ? "https://unsplash.com/photos/marina-bay-sands-singapore-__cBlRzLSTg" : v,
-        }
+            default: "listingimage",
+        },
+        url: {
+            type: String,
+            default: "https://placehold.co/600x400",
+            set: (v) =>
+                v === "" ? "https://placehold.co/600x400" : v,
+        },
     },
     price: Number,
     location: String,

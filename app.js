@@ -9,6 +9,7 @@ import path from "path";
 import { fileURLToPath } from "url"; 
 
 import { Listing } from "./models/listing.js";
+import { Review } from "./models/reviews.js";
 
 const app = express();
 const port = 8080;
@@ -62,7 +63,7 @@ app.get("/listings", wrapAsync (async (req, res) => {
 
 //New route
 app.get("/listings/new", (req, res) => {
-    res.render("listings\/new.ejs");
+    res.render("listings/new.ejs");
 });
 
 //Show route
@@ -107,6 +108,22 @@ app.post("/listings", wrapAsync (async (req, res, next) => {
         res.redirect("/listings");
 }));
 
+//add a review
+app.post("/listings/:id/reviews", async (req, res) => {
+    let listing = await Listing.findById(req.params.id);
+
+    let newReview = new Review(req.body.review);
+
+    listing.reviews.push(newReview);
+
+    await newReview.save();
+    await listing.save();
+
+    // console.log("review saved");
+    // res.send("new review saved");
+    res.redirect(`/listings/${listing._id}`);
+});
+
 app.all("/{*splat}", (req, res, next) => {
     next(new ExpressError(404, "Page Not Found"));
 });
@@ -116,6 +133,7 @@ app.use((err, req, res, next) => {
     res.status(statusCode).render("error.ejs", { message });
     // res.status(statusCode).send(message);
 });
+
 
 app.listen(port, () => {
     console.log(`listening on port ${port}`);

@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-
+import { Review } from "./reviews.js"
 const Schema = mongoose.Schema;
 
 const listingSchema = new Schema({
@@ -30,5 +30,11 @@ const listingSchema = new Schema({
         }
     ]
 });
+
+listingSchema.post("findOneAndDelete", async (listing) =>{
+    if(listing) {
+        await Review.deleteMany({_id: {$in: listing.reviews}});
+    }
+}); 
 
 export const Listing = mongoose.model("Listing", listingSchema);

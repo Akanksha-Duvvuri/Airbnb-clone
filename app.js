@@ -5,6 +5,7 @@ import ejsMate from "ejs-mate";
 import wrapAsync from "./utils/wrapAsync.js";
 import ExpressError from "./utils/expressError.js";
 import { listingSchema, reviewSchema } from "./schema.js";
+import session from "express-session";
 
 import path from "path";
 import { fileURLToPath } from "url"; 
@@ -37,7 +38,22 @@ app.use(methodOverride("_method"));
 app.engine('ejs', ejsMate);
 app.use(express.static(path.join(__dirname, "/public")));
 
+const sessionOptions = {
+    secret: "mysecretcode",
+    resave: false,
+    saveUninitialized: true,
+    cookie: {
+        expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+        httpOnly: true,
+    }
+};
+
+app.use(session(sessionOptions));
+
 app.get("/", (req, res) => {
+    // console.log(req.sessionID);
+    // console.log(req.session);
     res.send("GET request working");
 });
 

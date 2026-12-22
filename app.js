@@ -6,6 +6,7 @@ import wrapAsync from "./utils/wrapAsync.js";
 import ExpressError from "./utils/expressError.js";
 import { listingSchema, reviewSchema } from "./schema.js";
 import session from "express-session";
+import flash from "connect-flash";
 
 import path from "path";
 import { fileURLToPath } from "url"; 
@@ -49,28 +50,17 @@ const sessionOptions = {
     }
 };
 
-app.use(session(sessionOptions));
-
 app.get("/", (req, res) => {
-    // console.log(req.sessionID);
-    // console.log(req.session);
     res.send("GET request working");
 });
 
-// app.get("/testListing", async (req,res) => {
-//     let sampleListing = new Listing({
-//         title: "My New Villa",
-//         description: "By the beach!",
-//         price: "60",
-//         location: "Singapore City, Singapore",
-//         country: "Singapore <3",
-//     });
+app.use(session(sessionOptions));
+app.use(flash());
 
-//     await sampleListing.save();
-
-//     console.log("sample was saved in the db");
-//     res.send("successful test!");
-// });
+app.use((req, res, next) => {
+    res.locals.success = req.flash("success");
+    next();
+});
 
 const validateListing = (req, res, next) => {
     let { error } = listingSchema.validate(req.body);
@@ -144,6 +134,7 @@ app.post("/listings", validateListing, wrapAsync (async (req, res, next) => {
     }
         const newListing = new Listing(req.body.listing);
         await newListing.save();
+        req.flash("success", "New Listing Created");
         res.redirect("/listings");
 }));
 

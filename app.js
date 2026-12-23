@@ -7,12 +7,17 @@ import ExpressError from "./utils/expressError.js";
 import { listingSchema, reviewSchema } from "./schema.js";
 import session from "express-session";
 import flash from "connect-flash";
+import passport from "passport";
+import LocalStrategy from "passport-local";
+import { User } from "./models/user.js";
 
 import path from "path";
 import { fileURLToPath } from "url"; 
 
 import { Listing } from "./models/listing.js";
 import { Review } from "./models/reviews.js";
+
+import userRouter from "./routes/user.js";
 
 const app = express();
 const port = 8080;
@@ -57,9 +62,28 @@ app.get("/", (req, res) => {
 app.use(session(sessionOptions));
 app.use(flash());
 
+app.use(passport.initialize());
+app.use(passport.session());
+passport.use(new LocalStrategy(User.authenticate()));
+
+passport.serializeUser(User.serializeUser());
+passport.deserializeUser(User.deserializeUser());
+
 app.use((req, res, next) => {
     res.locals.success = req.flash("success");
     next();
+});
+
+app.use("/", userRouter);
+
+app.get("/demoUser", async (req, res) => {
+    let fakeUser = new User({
+        email: "rm57@gmail.com",
+        username: "rm57"
+    });
+
+    let registeredUser = await User.register(fakeUser, "rm57");
+    res.send(registeredUser);
 });
 
 const validateListing = (req, res, next) => {
@@ -163,6 +187,8 @@ app.delete("/listings/:id/reviews/:reviewId", wrapAsync(async (req, res) => {
 
     res.redirect(`/listings/${id}`);
 }));
+
+
 
 
 app.all("/{*splat}", (req, res, next) => {
